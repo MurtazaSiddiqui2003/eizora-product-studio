@@ -1,3 +1,4 @@
+import UploadWorkspace from "@/components/upload-workspace";
 import {
   ArrowUpRight, ImagePlus, WandSparkles, Scan, Layers3, PanelsTopLeft,
   History, Settings2, HelpCircle, Sparkles, ChevronDown, Plus, Command,
