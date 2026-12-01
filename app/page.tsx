@@ -70,21 +70,7 @@ export default function Home() {
             <button className="flex items-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-400 transition px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-950/40"><Plus size={16}/> New project</button>
           </div>
 
-          <div className="panel p-4 sm:p-6 mb-8">
-            <div className="flex items-center justify-between gap-3 mb-4">
-              <div><h2 className="text-sm font-semibold">Start with a product photo</h2><p className="text-xs text-slate-500 mt-1">Upload an image to begin creating.</p></div>
-              <span className="hidden sm:block text-[10px] tracking-wider text-slate-600">JPG · PNG · WEBP</span>
-            </div>
-            <div className="drop-zone min-h-[220px] flex flex-col items-center justify-center text-center px-4 py-8">
-              <div className="h-12 w-12 rounded-2xl bg-blue-500/10 border border-blue-400/20 grid place-items-center text-blue-300 mb-4"><ImagePlus size={22}/></div>
-              <p className="text-sm font-medium">Drop your product image here</p>
-              <p className="text-xs text-slate-500 mt-2">or browse files from your device</p>
-              <button className="mt-5 rounded-lg border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-medium hover:bg-white/10 transition">Choose image</button>
-              <p className="text-[10px] text-slate-600 mt-4">Your original product details should remain true to the source.</p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between mb-4">
+          <UploadWorkspace />\n\n          <div className="flex items-center justify-between mb-4">
             <div><h2 className="text-base font-semibold">Choose your creative tool</h2><p className="text-xs text-slate-500 mt-1">Guided workflows when you want them. Creative freedom when you need it.</p></div>
             <button className="hidden sm:flex items-center gap-2 text-xs text-slate-400 hover:text-white">Explore all <ArrowUpRight size={14}/></button>
           </div>
