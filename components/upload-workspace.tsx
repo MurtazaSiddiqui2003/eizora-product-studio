@@ -13,7 +13,7 @@ const backgrounds = [
   { value: "Keep original", detail: "Use the uploaded background" },
   { value: "Pure white", detail: "Clean marketplace look" },
   { value: "Soft light grey", detail: "Subtle studio backdrop" },
-  { value: "Transparent", detail: "Isolated product cutout" },
+  { value: "Isolated product cutout", detail: "Clean isolated look on a neutral backdrop" },
   { value: "Custom scene", detail: "Create a contextual environment" },
 ];
 
@@ -76,7 +76,7 @@ export default function UploadWorkspace() {
       return;
     }
     if (nextFile.size > MAX_FILE_SIZE) {
-      setError("This image is larger than 10 MB. Choose a smaller file.");
+      setError("This image is larger than 4 MB. Choose a smaller file.");
       return;
     }
     setFile(nextFile);
