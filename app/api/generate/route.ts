@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
 
   if (!accountId || !apiToken) {
     return NextResponse.json(
-      { error: "Image generation is not connected yet. Add your Cloudflare account ID and API token to the deployment environment." },
+      { error: "Image generation is not connected yet. Add your Cloudflare account ID and Workers AI API token (Workers AI Read permission) to the deployment environment." },
       { status: 503 },
     );
   }
