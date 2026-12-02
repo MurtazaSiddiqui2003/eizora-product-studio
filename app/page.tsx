@@ -1,8 +1,8 @@
 import UploadWorkspace from "@/components/upload-workspace";
 import {
-  ArrowUpRight, ImagePlus, WandSparkles, Scan, Layers3, PanelsTopLeft,
-  History, Settings2, HelpCircle, Sparkles, ChevronDown, Plus, Command,
-  Images, SlidersHorizontal, Shirt, Camera, Eraser, LayoutTemplate
+  ArrowUpRight, WandSparkles, Layers3,
+  History, Settings2, Sparkles, ChevronDown, Plus, Command,
+  Images, Shirt, Camera, Eraser, LayoutTemplate
 } from "lucide-react";
 
 const navItems = [
