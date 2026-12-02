@@ -79,7 +79,7 @@ export default function UploadWorkspace() {
               <div className="flex items-center gap-2 text-sm font-medium justify-center sm:justify-start"><CheckCircle2 size={15} className="text-emerald-400" /> Image ready</div>
               <p className="text-xs text-slate-300 mt-2 break-all">{file.name}</p>
               <p className="text-[11px] text-slate-500 mt-1">{(file.size / (1024 * 1024)).toFixed(2)} MB · {file.type.split("/")[1].toUpperCase()}</p>
-              <p className="text-[11px] text-slate-500 mt-3">Your original image stays on this device. It hasn't been uploaded to a server.</p>
+              <p className="text-[11px] text-slate-500 mt-3">Your original image stays on this device. It has not been uploaded to a server.</p>
             </div>
           </div>
           <div className="flex gap-2">
