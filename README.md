@@ -39,7 +39,7 @@ Eizora Product Studio helps brands turn ordinary product photographs into polish
 The first image-to-image provider is Cloudflare Workers AI using the Stable Diffusion v1.5 img2img model. The app sends the selected source image and creative settings to a server-side Next.js route; API credentials are never exposed to the browser.
 
 1. Create or use a Cloudflare account on the Free plan.
-2. Create an API token with **Workers AI Read** and **Workers AI Write** permissions.
+2. Reuse your existing Workers AI API token with **Account → Workers AI → Read** permission. Cloudflare's model-run endpoint accepts Workers AI Read; do not add Edit/Write permission just for this integration.
 3. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` to your local `.env.local` and Vercel project's Environment Variables.
 4. Redeploy the app.
 
