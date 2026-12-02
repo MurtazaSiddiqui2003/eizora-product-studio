@@ -107,7 +107,7 @@ export default function UploadWorkspace() {
       "",
       "PRODUCT IDENTITY PRESERVATION",
       selectedPreservation.length
-        ? selectedPreservation.map((item) => `- Preserve ${item.toLowerCase()}`).join("\\n")
+        ? selectedPreservation.map((item) => `- Preserve ${item.toLowerCase()}`).join("\n")
         : "- No specific preservation requirements selected",
       "",
       "CREATIVE DIRECTION",
@@ -118,7 +118,7 @@ export default function UploadWorkspace() {
       "Generative image systems can still introduce inaccuracies; inspect the final result before publishing.",
       "",
       "Created with Eizora Product Studio",
-    ].join("\\n");
+    ].join("\n");
 
     const blob = new Blob([brief], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
