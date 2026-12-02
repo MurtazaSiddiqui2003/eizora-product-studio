@@ -14,7 +14,7 @@ const RATIO_DIMENSIONS: Record<string, { width: number; height: number }> = {
   "16:9": { width: 1152, height: 648 },
 };
 
-const ALLOWED_BACKGROUNDS = ["Keep original", "Pure white", "Soft light grey", "Transparent", "Custom scene"];
+const ALLOWED_BACKGROUNDS = ["Keep original", "Pure white", "Soft light grey", "Isolated product cutout", "Custom scene"];
 const ALLOWED_STYLES = ["Studio product photo", "Lifestyle scene", "Editorial campaign", "Marketplace listing", "On-model photography"];
 const PRESERVATION_LABELS: Record<string, string> = {
   shape: "the exact product shape and proportions",
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       "Keep original": "retain the original background with minimal changes",
       "Pure white": "a seamless pure white studio background",
       "Soft light grey": "a clean soft light grey studio background",
-      Transparent: "a clean isolated product cutout on a plain neutral background",
+      "Isolated product cutout": "a clean isolated product cutout on a plain neutral background",
       "Custom scene": "a realistic contextual scene that supports the product without distracting from it",
     };
 
