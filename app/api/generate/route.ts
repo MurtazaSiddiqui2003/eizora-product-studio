@@ -130,12 +130,27 @@ export async function POST(request: NextRequest) {
     if (!providerResponse.ok) {
       const providerError = await providerResponse.text();
       console.error("Cloudflare Workers AI error:", providerResponse.status, providerError.slice(0, 1000));
-      return NextResponse.json(
-        { error: providerResponse.status === 401 || providerResponse.status === 403
-          ? "Cloudflare rejected the API token. Check its Workers AI permissions."
-          : "The image model could not complete this request. Please try again in a moment." },
-        { status: 502 },
-      );
+
+      let providerCode: number | undefined;
+      try {
+        const parsed = JSON.parse(providerError) as { errors?: Array<{ code?: number }> };
+        providerCode = parsed.errors?.[0]?.code;
+      } catch {
+        // Keep the generic provider error when Cloudflare does not return JSON.
+      }
+
+      let message = "The image model could not complete this request. Please try again in a moment.";
+      if (providerCode === 5018 || providerCode === 3041) {
+        message = "Your Cloudflare account does not currently have access to this image model. Your API request reached Cloudflare, but this model is restricted for your account. We need to request model access or connect a different image model.";
+      } else if (providerCode === 5035) {
+        message = "This Cloudflare image model requires a Workers Paid plan. No upgrade has been made. Choose another model or review the plan before proceeding.";
+      } else if (providerResponse.status === 401 || providerCode === 10000) {
+        message = "Cloudflare could not authenticate the API token. Check that the correct token and Account ID are configured, and that the token has Account > Workers AI > Read permission.";
+      } else if (providerResponse.status === 403) {
+        message = "Cloudflare denied this request. Check the Cloudflare account's Workers AI access and model availability.";
+      }
+
+      return NextResponse.json({ error: message }, { status: 502 });
     }
 
     const contentType = providerResponse.headers.get("content-type") || "";
