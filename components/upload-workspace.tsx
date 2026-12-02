@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ImagePlus, Upload, X, FileImage, CheckCircle2, AlertCircle,
-  Download, Sparkles, ShieldCheck, WandSparkles
+  Sparkles, ShieldCheck, WandSparkles, LoaderCircle
 } from "lucide-react";
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const backgrounds = [
@@ -47,6 +47,9 @@ export default function UploadWorkspace() {
   const [style, setStyle] = useState("Studio product photo");
   const [ratio, setRatio] = useState("1:1");
   const [prompt, setPrompt] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+  const [generatedImage, setGeneratedImage] = useState("");
   const [preserve, setPreserve] = useState<Record<PreservationKey, boolean>>({
     shape: true,
     color: true,
@@ -91,45 +94,47 @@ export default function UploadWorkspace() {
     if (inputRef.current) inputRef.current.value = "";
   }
 
-  function saveCreativeBrief() {
-    if (!file) return;
-    const selectedPreservation = preservationOptions
-      .filter((option) => preserve[option.key])
-      .map((option) => option.label);
-    const brief = [
-      "EIZORA PRODUCT STUDIO — CREATIVE BRIEF",
-      "======================================",
-      "",
-      `Source image: ${file.name}`,
-      `Background: ${background}`,
-      `Photography style: ${style}`,
-      `Output aspect ratio: ${ratio}`,
-      "",
-      "PRODUCT IDENTITY PRESERVATION",
-      selectedPreservation.length
-        ? selectedPreservation.map((item) => `- Preserve ${item.toLowerCase()}`).join("\n")
-        : "- No specific preservation requirements selected",
-      "",
-      "CREATIVE DIRECTION",
-      prompt.trim() || "No additional creative direction provided.",
-      "",
-      "IMPORTANT",
-      "Use the uploaded image as the product reference. Do not intentionally redesign or alter the product.",
-      "Generative image systems can still introduce inaccuracies; inspect the final result before publishing.",
-      "",
-      "Created with Eizora Product Studio",
-    ].join("\n");
+  async function generateImage() {
+    if (!file || isGenerating) return;
+    setIsGenerating(true);
+    setGenerationError("");
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("background", background);
+      formData.append("style", style);
+      formData.append("ratio", ratio);
+      formData.append("prompt", prompt);
+      formData.append("preserve", JSON.stringify(preserve));
 
-    const blob = new Blob([brief], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = `eizora-creative-brief-${Date.now()}.txt`;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Image generation failed. Please try again.");
+      }
+
+      const imageBlob = await response.blob();
+      if (!imageBlob.type.startsWith("image/")) {
+        throw new Error("The image provider returned an unexpected response.");
+      }
+      const imageUrl = URL.createObjectURL(imageBlob);
+      setGeneratedImage(imageUrl);
+    } catch (error) {
+      setGenerationError(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
   }
+
+  useEffect(() => {
+    return () => {
+      if (generatedImage) URL.revokeObjectURL(generatedImage);
+    };
+  }, [generatedImage]);
 
   return (
     <>
@@ -139,7 +144,7 @@ export default function UploadWorkspace() {
             <h2 className="text-sm font-semibold">Start with a product photo</h2>
             <p className="text-xs text-slate-500 mt-1">Upload one clear image of the product you want to work with.</p>
           </div>
-          <span className="hidden sm:block text-[10px] tracking-wider text-slate-600">JPG · PNG · WEBP · MAX 10 MB</span>
+          <span className="hidden sm:block text-[10px] tracking-wider text-slate-600">JPG · PNG · WEBP · MAX 4 MB</span>
         </div>
 
         <input
@@ -181,7 +186,7 @@ export default function UploadWorkspace() {
             <p className="text-sm font-medium">Drop your product image here</p>
             <p className="text-xs text-slate-500 mt-2">or browse files from your device</p>
             <button type="button" onClick={() => inputRef.current?.click()} className="mt-5 flex items-center gap-2 rounded-lg border border-white/15 bg-white/[.06] px-4 py-2.5 text-xs font-medium hover:bg-white/10 transition"><Upload size={14}/> Choose image</button>
-            <p className="text-[10px] text-slate-600 mt-4">JPG, PNG or WEBP · Up to 10 MB · One image at a time</p>
+            <p className="text-[10px] text-slate-600 mt-4">JPG, PNG or WEBP · Up to 4 MB · One image at a time</p>
           </div>
         )}
 
@@ -284,10 +289,28 @@ export default function UploadWorkspace() {
                 </div>
               </div>
 
-              <button type="button" onClick={saveCreativeBrief} className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-400 px-4 py-3.5 text-sm font-semibold text-white transition shadow-lg shadow-blue-950/30">
-                <Download size={16}/> Save creative brief
+              <button type="button" onClick={generateImage} disabled={isGenerating} className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:cursor-not-allowed disabled:opacity-60 px-4 py-3.5 text-sm font-semibold text-white transition shadow-lg shadow-blue-950/30">
+                {isGenerating ? <LoaderCircle size={16} className="animate-spin"/> : <Sparkles size={16}/>}
+                {isGenerating ? "Creating your image..." : "Generate product image"}
               </button>
-              <p className="text-center text-[10px] text-slate-600">Downloads your settings as a text brief. Image generation will be connected in a later step.</p>
+              <p className="text-center text-[10px] text-slate-600">Powered by Cloudflare Workers AI. Free daily allowance applies; generation may take a little time.</p>
+              {generationError && <p role="alert" className="rounded-lg border border-rose-400/20 bg-rose-500/[.06] px-3 py-2 text-xs text-rose-300">{generationError}</p>}
+              {generatedImage && (
+                <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[.04] p-4">
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <div>
+                      <p className="text-sm font-semibold text-slate-100">Your generated image</p>
+                      <p className="text-[10px] text-slate-500 mt-1">Review product details before publishing.</p>
+                    </div>
+                    <span className="text-[10px] text-emerald-300">Ready</span>
+                  </div>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={generatedImage} alt="AI-generated product visual" className="w-full max-h-[560px] object-contain rounded-lg bg-black/30"/>
+                  <a href={generatedImage} download="eizora-product-creation.png" className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2.5 text-xs text-slate-200 hover:bg-white/[.06] transition">
+                    Download generated image
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         </section>
