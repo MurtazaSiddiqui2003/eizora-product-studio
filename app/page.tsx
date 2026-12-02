@@ -71,7 +71,9 @@ export default function Home() {
             <button className="flex items-center gap-2 rounded-xl bg-blue-500 hover:bg-blue-400 transition px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-950/40"><Plus size={16}/> New project</button>
           </div>
 
-          <UploadWorkspace />\n\n          <div className="flex items-center justify-between mb-4">
+          <UploadWorkspace />
+
+          <div className="flex items-center justify-between mb-4">
             <div><h2 className="text-base font-semibold">Choose your creative tool</h2><p className="text-xs text-slate-500 mt-1">Guided workflows when you want them. Creative freedom when you need it.</p></div>
             <button className="hidden sm:flex items-center gap-2 text-xs text-slate-400 hover:text-white">Explore all <ArrowUpRight size={14}/></button>
           </div>
