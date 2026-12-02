@@ -34,6 +34,17 @@ Eizora Product Studio helps brands turn ordinary product photographs into polish
 - Lucide icons
 - IndexedDB for local creation history (planned)
 
+## Image generation setup
+
+The first image-to-image provider is Cloudflare Workers AI using the Stable Diffusion v1.5 img2img model. The app sends the selected source image and creative settings to a server-side Next.js route; API credentials are never exposed to the browser.
+
+1. Create or use a Cloudflare account on the Free plan.
+2. Create an API token with **Workers AI Read** and **Workers AI Write** permissions.
+3. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` to your local `.env.local` and Vercel project's Environment Variables.
+4. Redeploy the app.
+
+The Cloudflare Free plan currently includes a daily Workers AI allocation. Usage beyond the free allocation requires a paid Workers plan, so keep the account on the Free plan for this initial test. Daily limits can stop generation until they reset. See [Cloudflare Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [the img2img model documentation](https://developers.cloudflare.com/workers-ai/models/stable-diffusion-v1-5-img2img/).
+
 ## Getting started
 
 ```bash
