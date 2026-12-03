@@ -6,8 +6,8 @@ export const maxDuration = 60;
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
-const ALLOWED_BACKGROUNDS = ["Custom scene", "Isolated product cutout"];
-const ALLOWED_STYLES = ["Studio product photo", "Lifestyle scene", "Editorial campaign", "Marketplace listing"];
+const ALLOWED_BACKGROUNDS = ["Custom scene"];
+const ALLOWED_STYLES = ["Studio product photo", "Lifestyle scene", "Editorial campaign", "Marketplace listing", "Minimal product scene"];
 
 function safeText(value: FormDataEntryValue | null, fallback: string, maxLength: number) {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : fallback;
@@ -53,6 +53,7 @@ export async function POST(request: NextRequest) {
           "Lifestyle scene": "a tasteful realistic lifestyle environment, natural daylight, calm uncluttered styling, suitable for a premium ecommerce product",
           "Editorial campaign": "a refined high-end editorial campaign set, sophisticated materials, cinematic but believable soft lighting",
           "Marketplace listing": "a clean bright commercial photography studio, neutral seamless background, even lighting",
+          "Minimal product scene": "a very simple understated studio environment, pale neutral background, soft natural shadow, generous empty space",
         }[style] || "a premium minimal photography studio");
 
     const prompt = [
