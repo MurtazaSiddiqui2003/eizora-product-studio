@@ -34,15 +34,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Choose a supported photography style." }, { status: 400 });
     }
 
-    const scene = background === "Isolated product cutout"
-      ? "a seamless neutral light-grey photography sweep, subtle natural studio floor, soft grounded shadow, completely empty"
-      : ({
-          "Studio product photo": "a premium minimal photography studio, soft diffused key light, subtle natural shadows, elegant neutral surface",
-          "Lifestyle scene": "a tasteful realistic lifestyle environment, natural daylight, calm uncluttered styling, suitable for a premium ecommerce product",
-          "Editorial campaign": "a refined high-end editorial campaign set, sophisticated materials, cinematic but believable soft lighting",
-          "Marketplace listing": "a clean bright commercial photography studio, neutral seamless background, even lighting",
-          "Minimal product scene": "a very simple understated studio environment, pale neutral background, soft natural shadow, generous empty space",
-        }[style] || "a premium minimal photography studio");
+    const styleDescriptions: Record<string, string> = {
+      "Studio product photo": "a premium minimal photography studio, soft diffused key light, subtle natural shadows, elegant neutral surface",
+      "Lifestyle scene": "a tasteful realistic lifestyle environment, natural daylight, calm uncluttered styling, suitable for a premium ecommerce product",
+      "Editorial campaign": "a refined high-end editorial campaign set, sophisticated materials, cinematic but believable soft lighting",
+      "Marketplace listing": "a clean bright commercial photography studio, neutral seamless background, even lighting",
+      "Minimal product scene": "a very simple understated studio environment, pale neutral background, soft natural shadow, generous empty space",
+    };
+    const scene = styleDescriptions[style] || styleDescriptions["Studio product photo"];
 
     const prompt = [
       "Generate only an empty commercial product-photography background plate.",
