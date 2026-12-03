@@ -1,30 +1,26 @@
 # Eizora Product Studio
 
-An AI-powered e-commerce product photography and creative workspace by **Eizora Labs**.
+An AI-powered e-commerce product photography workspace by **Eizora Labs**.
 
 > Make every product stand out.
 
-## Product direction
+## Current workflow
 
-Eizora Product Studio helps brands turn ordinary product photographs into polished, commerce-ready visuals while preserving the identity of the original product.
+- Upload a JPG, PNG or WEBP product image.
+- Keep the original background, or create a clean white, light-grey or transparent cutout export locally in your browser.
+- Generate a contextual background with Cloudflare Workers AI FLUX.1 Schnell.
+- Composite the original product pixels over the selected background in the browser.
+- Export a 1:1, 2:3, 3:4, 4:5 or 16:9 PNG.
 
-### Planned capabilities
+The original product photo is not sent to Cloudflare. Only the scene prompt and creative settings are sent to the server-side generation route. The background-removal method is edge-colour based, so it works best with evenly lit, plain backgrounds. Complex backgrounds, fine hair/fur, transparent materials and product colours close to the background may need manual refinement.
 
-- Product photo upload and preview
-- AI product photography and scene generation
-- Lifestyle and model imagery
-- Background removal and replacement
-- Promotional banners and listing graphics
-- Guided creative tools and prompt-based editing
-- Multiple output dimensions and aspect ratios
-- Local creation history and downloads
+## Product principles
 
-## Principles
-
-- **Product fidelity first:** preserve the product's shape, color, branding, proportions and details.
-- **Free-first development:** no paid APIs or services without an explicit decision.
-- **Privacy-conscious:** no mandatory account for the initial experience; local history where practical.
-- **Provider-independent:** keep AI integrations replaceable rather than coupling the product to one provider.
+- **Product fidelity first:** keep the uploaded product pixels rather than asking a generative model to redraw the product.
+- **Free-first:** use Cloudflare Workers AI's FLUX.1 Schnell model; Cloudflare usage limits and account pricing/allocation apply.
+- **No silent paid dependencies:** paid image APIs or services require an explicit decision.
+- **Privacy-conscious:** the uploaded product image is processed locally in the browser and is not forwarded to the image model.
+- **Provider-independent:** keep the generation integration replaceable.
 
 ## Tech stack
 
@@ -32,20 +28,16 @@ Eizora Product Studio helps brands turn ordinary product photographs into polish
 - TypeScript
 - Tailwind CSS
 - Lucide icons
-- IndexedDB for local creation history (planned)
 
 ## Image generation setup
 
-The first image-to-image provider is Cloudflare Workers AI using the Stable Diffusion v1.5 img2img model. The app sends the selected source image and creative settings to a server-side Next.js route; API credentials are never exposed to the browser.
+1. Configure `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in local `.env.local` and Vercel Environment Variables.
+2. The API token needs **Account → Workers AI → Read** permission.
+3. Deploy the application.
 
-1. Create or use a Cloudflare account on the Free plan.
-2. Reuse your existing Workers AI API token with **Account → Workers AI → Read** permission. Cloudflare's model-run endpoint accepts Workers AI Read; do not add Edit/Write permission just for this integration.
-3. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` to your local `.env.local` and Vercel project's Environment Variables.
-4. Redeploy the app.
+The server calls Cloudflare's `@cf/black-forest-labs/flux-1-schnell` model with a text prompt to generate an empty background plate. FLUX.1 Schnell accepts a prompt and a step count; the selected output ratio is applied during local composition. See [Cloudflare's FLUX.1 Schnell model documentation](https://developers.cloudflare.com/workers-ai/models/flux-1-schnell/) and [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/).
 
-The Cloudflare Free plan currently includes a daily Workers AI allocation. Usage beyond the free allocation requires a paid Workers plan, so keep the account on the Free plan for this initial test. Daily limits can stop generation until they reset. See [Cloudflare Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [the img2img model documentation](https://developers.cloudflare.com/workers-ai/models/stable-diffusion-v1-5-img2img/).
-
-## Getting started
+## Local development
 
 ```bash
 npm install
@@ -53,9 +45,5 @@ npm run dev
 ```
 
 Open http://localhost:3000.
-
-## Status
-
-Early MVP foundation. The initial dashboard is in place; upload, editing workflows, local history and AI provider integration are being developed incrementally.
 
 Built by **Eizora Labs** — We build. We improve. We grow.
