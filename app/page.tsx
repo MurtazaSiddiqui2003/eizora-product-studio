@@ -13,7 +13,7 @@ const navItems = [
 
 const tools = [
   { title: "Product photography", description: "Turn a simple product shot into studio-quality imagery.", icon: Camera, tag: "CORE TOOL" },
-  { title: "Lifestyle & model shots", description: "Place products in realistic scenes and on models.", icon: Shirt, tag: "AI SCENES" },
+  { title: "Lifestyle scenes", description: "Create a setting around your original product photo.", icon: Shirt, tag: "AI SCENES" },
   { title: "Background studio", description: "Remove, replace or completely reimagine backgrounds.", icon: Eraser, tag: "EDITING" },
   { title: "Listing graphics", description: "Create polished marketplace and promotional visuals.", icon: LayoutTemplate, tag: "COMMERCE" },
 ];
