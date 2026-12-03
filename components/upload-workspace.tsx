@@ -224,7 +224,6 @@ export default function UploadWorkspace() {
       let backgroundBlob: Blob | null = null;
       if (background === "Custom scene") {
         const formData = new FormData();
-        formData.append("image", file);
         formData.append("background", background);
         formData.append("style", style);
         formData.append("ratio", ratio);
