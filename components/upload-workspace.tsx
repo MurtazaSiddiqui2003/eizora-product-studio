@@ -38,7 +38,17 @@ async function makeProductComposite(
   ratio: string,
   backgroundChoice: string,
 ): Promise<Blob> {
-  if (backgroundChoice === "Keep original") {\n    const original = await createImageBitmap(productFile);\n    const originalCanvas = document.createElement("canvas");\n    originalCanvas.width = original.width;\n    originalCanvas.height = original.height;\n    const originalContext = originalCanvas.getContext("2d");\n    if (!originalContext) throw new Error("Your browser could not prepare the original image.");\n    originalContext.drawImage(original, 0, 0);\n    original.close();\n    return new Promise((resolve, reject) => originalCanvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Your browser could not export the image.")), "image/png"));\n  }
+  if (backgroundChoice === "Keep original") {
+    const original = await createImageBitmap(productFile);
+    const originalCanvas = document.createElement("canvas");
+    originalCanvas.width = original.width;
+    originalCanvas.height = original.height;
+    const originalContext = originalCanvas.getContext("2d");
+    if (!originalContext) throw new Error("Your browser could not prepare the original image.");
+    originalContext.drawImage(original, 0, 0);
+    original.close();
+    return new Promise((resolve, reject) => originalCanvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Your browser could not export the image.")), "image/png"));
+  }
 
   const source = await createImageBitmap(productFile);
   const scale = Math.min(1, 1600 / Math.max(source.width, source.height));
