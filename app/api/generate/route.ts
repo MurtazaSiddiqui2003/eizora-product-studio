@@ -4,7 +4,6 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 const ALLOWED_BACKGROUNDS = ["Custom scene"];
 const ALLOWED_STYLES = ["Studio product photo", "Lifestyle scene", "Editorial campaign", "Marketplace listing", "Minimal product scene"];
@@ -23,17 +22,6 @@ export async function POST(request: NextRequest) {
 
   try {
     const formData = await request.formData();
-    const image = formData.get("image");
-    if (!(image instanceof File)) {
-      return NextResponse.json({ error: "Please upload a product image first." }, { status: 400 });
-    }
-    if (!["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
-      return NextResponse.json({ error: "Use a JPG, PNG or WEBP image." }, { status: 400 });
-    }
-    if (image.size > MAX_IMAGE_BYTES) {
-      return NextResponse.json({ error: "This image is larger than 4 MB. Please choose a smaller image." }, { status: 413 });
-    }
-
     const background = safeText(formData.get("background"), "Custom scene", 40);
     const style = safeText(formData.get("style"), "Studio product photo", 50);
     const ratio = safeText(formData.get("ratio"), "1:1", 10);
