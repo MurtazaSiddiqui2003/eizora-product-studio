@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ImagePlus, Upload, X, FileImage, CheckCircle2, AlertCircle,
-  Sparkles, ShieldCheck, WandSparkles, LoaderCircle
+  Sparkles, WandSparkles, LoaderCircle
 } from "lucide-react";
 
 const MAX_FILE_SIZE = 4 * 1024 * 1024;
@@ -13,7 +13,7 @@ const backgrounds = [
   { value: "Keep original", detail: "Use the uploaded background" },
   { value: "Pure white", detail: "Clean marketplace look" },
   { value: "Soft light grey", detail: "Subtle studio backdrop" },
-  { value: "Isolated product cutout", detail: "Clean isolated look on a neutral backdrop" },
+  { value: "Isolated product cutout", detail: "Export a transparent PNG cutout" },
   { value: "Custom scene", detail: "Create a contextual environment" },
 ];
 
@@ -27,17 +27,6 @@ const styles = [
 
 const ratios = ["1:1", "2:3", "3:4", "4:5", "16:9"];
 
-const preservationOptions = [
-  { key: "shape", label: "Product shape and proportions" },
-  { key: "color", label: "Original colors and tones" },
-  { key: "print", label: "Prints, patterns and textures" },
-  { key: "logo", label: "Logos, labels and text" },
-  { key: "details", label: "Small design details and construction" },
-] as const;
-
-
-type PreservationKey = (typeof preservationOptions)[number]["key"];
-
 function median(values: number[]) {
   values.sort((a, b) => a - b);
   return values[Math.floor(values.length / 2)] ?? 0;
@@ -49,7 +38,7 @@ async function makeProductComposite(
   ratio: string,
   backgroundChoice: string,
 ): Promise<Blob> {
-  if (backgroundChoice === "Keep original") return productFile;
+  if (backgroundChoice === "Keep original") {\n    const original = await createImageBitmap(productFile);\n    const originalCanvas = document.createElement("canvas");\n    originalCanvas.width = original.width;\n    originalCanvas.height = original.height;\n    const originalContext = originalCanvas.getContext("2d");\n    if (!originalContext) throw new Error("Your browser could not prepare the original image.");\n    originalContext.drawImage(original, 0, 0);\n    original.close();\n    return new Promise((resolve, reject) => originalCanvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Your browser could not export the image.")), "image/png"));\n  }
 
   const source = await createImageBitmap(productFile);
   const scale = Math.min(1, 1600 / Math.max(source.width, source.height));
@@ -189,13 +178,7 @@ export default function UploadWorkspace() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState("");
   const [generatedImage, setGeneratedImage] = useState("");
-  const [preserve, setPreserve] = useState<Record<PreservationKey, boolean>>({
-    shape: true,
-    color: true,
-    print: true,
-    logo: true,
-    details: true,
-  });
+
 
   useEffect(() => {
     if (!file) {
@@ -340,31 +323,18 @@ export default function UploadWorkspace() {
               <h2 className="text-lg font-semibold tracking-tight">Configure your product visual</h2>
               <p className="text-xs text-slate-500 mt-1">Your original product is composited onto a generated or clean background, keeping its pixels intact.</p>
             </div>
-            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-1.5 text-[10px] text-emerald-300 flex items-center gap-1.5"><ShieldCheck size={12}/> Product preservation enabled</span>
+            <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[.06] px-3 py-1.5 text-[10px] text-emerald-300 flex items-center gap-1.5"><CheckCircle2 size={12}/> Original product retained</span>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
             <div className="space-y-6">
-              <div>
-                <h3 className="text-sm font-semibold">1. Preserve product identity</h3>
-                <p className="text-xs text-slate-500 mt-1 mb-3">Choose the details that should remain unchanged.</p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {preservationOptions.map((option) => (
-                    <label key={option.key} className="flex items-center gap-3 rounded-xl border border-white/[.07] bg-white/[.02] px-3 py-3 text-xs text-slate-300 cursor-pointer hover:bg-white/[.04]">
-                      <input
-                        type="checkbox"
-                        checked={preserve[option.key]}
-                        onChange={(event) => setPreserve((current) => ({ ...current, [option.key]: event.target.checked }))}
-                        className="h-4 w-4 accent-blue-500"
-                      />
-                      {option.label}
-                    </label>
-                  ))}
-                </div>
+              <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[.04] p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-200"><CheckCircle2 size={14}/> Original product stays intact</div>
+                <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">Eizora keeps your uploaded product pixels and places them over the new background. Background removal works best when the original photo has a plain, evenly lit backdrop.</p>
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold mb-3">2. Choose a background</h3>
+                <h3 className="text-sm font-semibold mb-3">1. Choose a background</h3>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {backgrounds.map((item) => (
                     <button key={item.value} type="button" onClick={() => setBackground(item.value)} className={`text-left rounded-xl border p-3 transition ${background === item.value ? "border-blue-400/60 bg-blue-500/[.09]" : "border-white/[.07] bg-white/[.02] hover:bg-white/[.04]"}`}>
@@ -376,7 +346,7 @@ export default function UploadWorkspace() {
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold mb-3">3. Photography style</h3>
+                <h3 className="text-sm font-semibold mb-3">2. Photography style</h3>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {styles.map((item) => (
                     <button key={item.value} type="button" onClick={() => setStyle(item.value)} className={`text-left rounded-xl border p-3 transition ${style === item.value ? "border-blue-400/60 bg-blue-500/[.09]" : "border-white/[.07] bg-white/[.02] hover:bg-white/[.04]"}`}>
@@ -390,7 +360,7 @@ export default function UploadWorkspace() {
 
             <div className="space-y-6">
               <div>
-                <h3 className="text-sm font-semibold mb-3">4. Output aspect ratio</h3>
+                <h3 className="text-sm font-semibold mb-3">3. Output aspect ratio</h3>
                 <div className="grid grid-cols-5 gap-2">
                   {ratios.map((item) => (
                     <button key={item} type="button" onClick={() => setRatio(item)} className={`rounded-lg border py-3 text-xs font-medium transition ${ratio === item ? "border-blue-400/60 bg-blue-500/[.12] text-blue-200" : "border-white/[.08] bg-white/[.02] text-slate-400 hover:bg-white/[.05]"}`}>
@@ -403,7 +373,7 @@ export default function UploadWorkspace() {
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-semibold">5. Creative direction</h3>
+                  <h3 className="text-sm font-semibold">4. Creative direction</h3>
                   <span className="text-[10px] text-slate-600">OPTIONAL</span>
                 </div>
                 <textarea
@@ -423,7 +393,7 @@ export default function UploadWorkspace() {
                   <div><span className="block text-slate-600">Background</span><span className="text-slate-300">{background}</span></div>
                   <div><span className="block text-slate-600">Style</span><span className="text-slate-300">{style}</span></div>
                   <div><span className="block text-slate-600">Aspect ratio</span><span className="text-slate-300">{ratio}</span></div>
-                  <div><span className="block text-slate-600">Preservation</span><span className="text-slate-300">{preservationOptions.filter((item) => preserve[item.key]).length} details selected</span></div>
+                  
                 </div>
               </div>
 
